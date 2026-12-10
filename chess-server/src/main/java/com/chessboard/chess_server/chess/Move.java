@@ -1,4 +1,5 @@
 package com.chessboard.chess_server.chess;
+
 import com.chessboard.chess_server.chess.pieces.Piece;
 
 public class Move {
@@ -8,10 +9,7 @@ public class Move {
     private Piece pieceMoved;
     private Piece pieceCaptured;
 
-    //has pieceMoved been moved before this move
-    private boolean hadPieceBeenMoved;
-
-    //en passant 
+    // en passant
     private boolean isEnPassant;
     private Square enPassantCapturingSquare;
 
@@ -22,21 +20,28 @@ public class Move {
     //castle
     private boolean kingSideCastle;
     private boolean queenSideCastle;
-    
-    
-    //normal move 
-    public Move(Square startSquare, Square endSquare)
+
+    // Previous engine state (for undo)
+    private boolean prevCastleKingsideWhite;
+    private boolean prevCastleQueensideWhite;
+    private boolean prevCastleKingsideBlack;
+    private boolean prevCastleQueensideBlack;
+    private Square prevEnPassantTarget;
+
+
+    // Normal move
+    public Move(Square startSquare, Square endSquare) 
     {
-        if(startSquare.getPiece() == null)
+        if(startSquare.getPiece() == null) 
         {
             throw new IllegalArgumentException("You can't move from empty square");
         }
-        if(startSquare.getAlgebraicNotation().equals(endSquare.getAlgebraicNotation()))
+        if(startSquare.getAlgebraicNotation().equals(endSquare.getAlgebraicNotation())) 
         {
-            throw new IllegalArgumentException("Your move end square should be different from you move start square");
+            throw new IllegalArgumentException("Your move end square should be different from your move start square");
         }
         this.startSquare = startSquare;
-        this.endSquare = endSquare;        
+        this.endSquare = endSquare;
         this.pieceMoved = this.startSquare.getPiece();
         this.pieceCaptured = this.endSquare.getPiece();
         this.isEnPassant = false;
@@ -44,30 +49,11 @@ public class Move {
         this.pawnPromotionPiece = null;
         this.kingSideCastle = false;
         this.queenSideCastle = false;
-        this.hadPieceBeenMoved = this.pieceMoved.hasMoved();
         this.enPassantCapturingSquare = null;
     }
-    //special moves (en passant, pawn promotion, castle)
-    public Move(Square startSquare, Square endSquare, boolean isEnPassant, boolean isPawnPromotion, Piece pawnPromotionPiece, boolean kingSideCastle, boolean queenSideCastle)
-    {
-        if(startSquare.getPiece() == null)
-        {
-            throw new IllegalArgumentException("You can't move from empty square");
-        }
-        this.startSquare = startSquare;
-        this.endSquare = endSquare;        
-        this.pieceMoved = this.startSquare.getPiece();
-        this.pieceCaptured = this.endSquare.getPiece();
-        this.isEnPassant = isEnPassant;
-        this.isPawnPromotion = isPawnPromotion;
-        this.pawnPromotionPiece = pawnPromotionPiece;
-        this.kingSideCastle = kingSideCastle;
-        this.queenSideCastle = queenSideCastle;
-        this.hadPieceBeenMoved = this.pieceMoved.hasMoved();
-        this.enPassantCapturingSquare = null;
-    }
-    //copy constructor
-    public Move(Move other)
+
+    // Copy constructor
+    public Move(Move other) 
     {
         this.startSquare = other.startSquare;
         this.endSquare = other.endSquare;        
@@ -78,8 +64,12 @@ public class Move {
         this.pawnPromotionPiece = other.pawnPromotionPiece;
         this.kingSideCastle = other.kingSideCastle;
         this.queenSideCastle = other.queenSideCastle;
-        this.hadPieceBeenMoved = other.hadPieceBeenMoved;
         this.enPassantCapturingSquare = other.enPassantCapturingSquare;
+        this.prevCastleKingsideWhite = other.prevCastleKingsideWhite;
+        this.prevCastleQueensideWhite = other.prevCastleQueensideWhite;
+        this.prevCastleKingsideBlack = other.prevCastleKingsideBlack;
+        this.prevCastleQueensideBlack = other.prevCastleQueensideBlack;
+        this.prevEnPassantTarget = other.prevEnPassantTarget;
     }
 
 
@@ -89,45 +79,75 @@ public class Move {
     {
         return this.startSquare;
     }
+
     public Square getEndSquare()
     {
         return this.endSquare;
     }
+
     public boolean getIsEnpassant()
     {
         return this.isEnPassant;
     }
+
     public boolean getIsPawnPromotion()
     {
         return this.isPawnPromotion;
     }
+
     public Piece getPawnPromotionPiece()
     {
         return this.pawnPromotionPiece;
     }
+
     public Piece getPieceMoved()
     {
         return this.pieceMoved;
     }
+
     public Piece getPieceCaptured()
     {
         return this.pieceCaptured;
     }
+
     public boolean getKingSideCastle()
     {
         return this.kingSideCastle;
     }
+
     public boolean getQueenSideCastle()
     {
         return this.queenSideCastle;
     }
-    public boolean getHadPieceBeenMoved()
-    {
-        return this.hadPieceBeenMoved;
-    }
+
     public Square getEnPassantCapturingSquare()
     {
         return this.enPassantCapturingSquare;
+    }
+
+    public boolean getPrevCastleKingsideWhite()
+    {
+        return this.prevCastleKingsideWhite;
+    }
+
+    public boolean getPrevCastleQueensideWhite() 
+    { 
+        return this.prevCastleQueensideWhite; 
+    }
+
+    public boolean getPrevCastleKingsideBlack() 
+    { 
+        return this.prevCastleKingsideBlack; 
+    }
+
+    public boolean getPrevCastleQueensideBlack() 
+    {
+        return this.prevCastleQueensideBlack; 
+    }
+
+    public Square getPrevEnPassantTarget()
+    { 
+        return this.prevEnPassantTarget; 
     }
 
     //setters
@@ -135,29 +155,65 @@ public class Move {
     {
         this.isEnPassant = true;
     }
+
     public void setPawnPromotion()
     {
         this.isPawnPromotion = true;
     }
+
     public void setPawnPromotionPiece(Piece piece)
     {
         this.pawnPromotionPiece = piece;
     }
+
     public void setPieceMoved(Piece piece)
     {
         this.pieceMoved = piece;
     }
+
     public void setPieceCaptured(Piece piece)
     {
         this.pieceCaptured = piece;
     }
-    public void setHadPieceBeenMoved(boolean hadPieceBeenMoved)
-    {
-        this.hadPieceBeenMoved = hadPieceBeenMoved;
-    }
+
     public void setEnPassantCapturingSquare(Square square)
     {
         this.enPassantCapturingSquare = square;
+    }
+
+    public void setKingSideCastle(boolean v) 
+    { 
+        this.kingSideCastle = v; 
+    }
+
+    public void setQueenSideCastle(boolean v) 
+    { 
+        this.queenSideCastle = v; 
+    }
+
+    public void setPrevCastleKingsideWhite(boolean v) 
+    { 
+        this.prevCastleKingsideWhite = v; 
+    }
+
+    public void setPrevCastleQueensideWhite(boolean v) 
+    { 
+        this.prevCastleQueensideWhite = v; 
+    }
+
+    public void setPrevCastleKingsideBlack(boolean v) 
+    { 
+        this.prevCastleKingsideBlack = v; 
+    }
+
+    public void setPrevCastleQueensideBlack(boolean v) 
+    { 
+        this.prevCastleQueensideBlack = v; 
+    }
+
+    public void setPrevEnPassantTarget(Square s) 
+    {
+        this.prevEnPassantTarget = s; 
     }
 
     public boolean areTwoMovesEqual(Move other)
@@ -201,16 +257,24 @@ public class Move {
             }
         }
 
-        if(this.kingSideCastle != other.kingSideCastle) return false;
-        if(this.queenSideCastle != other.queenSideCastle) return false;
-        if(this.isEnPassant != other.isEnPassant) return false;
 
         return true;
     }
 
+    public String toUci() 
+    {
+        String from = startSquare.getAlgebraicNotation();
+        String to = endSquare.getAlgebraicNotation();
+        if (isPawnPromotion && pawnPromotionPiece != null) {
+            return from + to + pawnPromotionPiece.getPieceLetter().toLowerCase();
+        }
+        return from + to;
+    }
+
 
     @Override
-    public String toString() {
+    public String toString() 
+    {
         if(this.kingSideCastle)
         {
             return "0-0";

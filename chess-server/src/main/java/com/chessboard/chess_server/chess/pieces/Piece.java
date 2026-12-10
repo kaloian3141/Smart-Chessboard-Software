@@ -39,22 +39,6 @@ public abstract class Piece {
     }
     
     /**
-     * Check if this piece has moved.
-     * 
-     * @return true if the piece has moved, false otherwise
-     */
-    public boolean hasMoved() {
-        return hasMoved;
-    }
-    
-    /**
-     * Mark this piece as having moved.
-     */
-    public void setMoved(boolean moved) {
-        this.hasMoved = moved;
-    }
-    
-    /**
      * Get the name of the piece type.
      * 
      * @return The class name of the piece
